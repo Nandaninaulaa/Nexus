@@ -12,6 +12,7 @@ const mockToast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 const mockOpenUserProfile = vi.fn();
 const mockRenameProject = vi.fn();
 const mockDeleteProject = vi.fn();
+const mockUpdateProjectSettings = vi.fn();
 let currentProjects: Array<{
   _id: string;
   name: string;
@@ -45,6 +46,7 @@ vi.mock("@/features/projects/hooks/use-projects", () => ({
   useRenameProject: () => mockRenameProject,
   useProjects: () => currentProjects,
   useDeleteProject: () => mockDeleteProject,
+  useUpdateProjectSettings: () => mockUpdateProjectSettings,
 }));
 
 import { NewProjectDialog } from "@/features/projects/components/new-project-dialog";
@@ -384,5 +386,35 @@ describe("project dialog initial focus", () => {
     });
     expect(heading).toHaveAttribute("tabindex", "-1");
     expect(heading).toHaveFocus();
+  });
+
+  it("shows an accessible saved badge after project settings are updated", async () => {
+    mockUpdateProjectSettings.mockResolvedValueOnce(undefined);
+    render(
+      <ProjectSettingsDialog
+        projectId={"project_1" as never}
+        open
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText("Install command"), {
+      target: { value: "pnpm install" },
+    });
+    fireEvent.change(screen.getByLabelText("Development command"), {
+      target: { value: "pnpm dev" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
+
+    await waitFor(() => {
+      expect(mockUpdateProjectSettings).toHaveBeenCalledWith({
+        id: "project_1",
+        settings: {
+          installCommand: "pnpm install",
+          devCommand: "pnpm dev",
+        },
+      });
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved");
   });
 });
