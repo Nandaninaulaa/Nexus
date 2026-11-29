@@ -44,11 +44,28 @@ export const ProjectSettingsDialog = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [installCommand, setInstallCommand] = useState("");
-  const [devCommand, setDevCommand] = useState("");
+  const [installCommand, setInstallCommand] = useState(project?.settings?.installCommand ?? "");
+  const [devCommand, setDevCommand] = useState(project?.settings?.devCommand ?? "");
 
   const currentInstallCommand = project?.settings?.installCommand ?? "";
   const currentDevCommand = project?.settings?.devCommand ?? "";
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteProject({ id: projectId });
+      toast.success("Project deleted successfully");
+      setDeleteDialogOpen(false);
+      onOpenChange(false);
+      router.push("/");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unable to delete project";
+      toast.error(message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!project) return;
