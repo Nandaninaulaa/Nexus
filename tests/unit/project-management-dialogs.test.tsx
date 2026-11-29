@@ -12,6 +12,7 @@ const mockToast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 const mockOpenUserProfile = vi.fn();
 const mockRenameProject = vi.fn();
 const mockDeleteProject = vi.fn();
+const mockUpdateProjectSettings = vi.fn();
 let currentProjects: Array<{
   _id: string;
   name: string;
@@ -45,6 +46,7 @@ vi.mock("@/features/projects/hooks/use-projects", () => ({
   useRenameProject: () => mockRenameProject,
   useProjects: () => currentProjects,
   useDeleteProject: () => mockDeleteProject,
+  useUpdateProjectSettings: () => mockUpdateProjectSettings,
 }));
 
 import { NewProjectDialog } from "@/features/projects/components/new-project-dialog";
