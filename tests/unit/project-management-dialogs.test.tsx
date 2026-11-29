@@ -387,4 +387,34 @@ describe("project dialog initial focus", () => {
     expect(heading).toHaveAttribute("tabindex", "-1");
     expect(heading).toHaveFocus();
   });
+
+  it("shows an accessible saved badge after project settings are updated", async () => {
+    mockUpdateProjectSettings.mockResolvedValueOnce(undefined);
+    render(
+      <ProjectSettingsDialog
+        projectId={"project_1" as never}
+        open
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText("Install command"), {
+      target: { value: "pnpm install" },
+    });
+    fireEvent.change(screen.getByLabelText("Development command"), {
+      target: { value: "pnpm dev" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
+
+    await waitFor(() => {
+      expect(mockUpdateProjectSettings).toHaveBeenCalledWith({
+        id: "project_1",
+        settings: {
+          installCommand: "pnpm install",
+          devCommand: "pnpm dev",
+        },
+      });
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved");
+  });
 });
