@@ -18,7 +18,7 @@ vi.mock("ky", () => ({
   },
   HTTPError: class HTTPError extends Error {
     response: Response;
-    constructor(response: Response) {
+    constructor(response: Response, _request: Request, _options: unknown) {
       super("HTTPError");
       this.response = response;
     }
@@ -235,7 +235,7 @@ describe("GitHub Import Preview & Confirmation Flow (Issue #128)", () => {
     } as unknown as Response;
 
     mockPost.mockReturnValueOnce({
-      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com"), {})),
+      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com"), {} as ConstructorParameters<typeof HTTPError>[2])),
     });
 
     render(<ImportGithubDialog open={true} onOpenChange={onOpenChange} />);
@@ -258,7 +258,7 @@ describe("GitHub Import Preview & Confirmation Flow (Issue #128)", () => {
     } as unknown as Response;
 
     mockPost.mockReturnValueOnce({
-      json: vi.fn().mockRejectedValue(new HTTPError(response)),
+      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com"), {} as ConstructorParameters<typeof HTTPError>[2])),
     });
 
     render(<ImportGithubDialog open={true} onOpenChange={onOpenChange} />);
