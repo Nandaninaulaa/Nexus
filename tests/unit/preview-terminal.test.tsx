@@ -167,6 +167,18 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
       writable: true,
       value: vi.fn(cancelFrame),
     });
+    // jsdom can expose distinct global and window bindings; keep both pointed
+    // at the same deterministic queue used by the component and the test.
+    Object.defineProperty(globalThis, "requestAnimationFrame", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(requestFrame),
+    });
+    Object.defineProperty(globalThis, "cancelAnimationFrame", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(cancelFrame),
+    });
     mockRestart = vi.fn();
     mockTerminalOutput = "";
     mockStatus = "ready";
