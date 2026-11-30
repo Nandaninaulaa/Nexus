@@ -55,7 +55,7 @@ vi.mock("@/features/editor/components/code-editor", () => ({
     onSave?: () => void;
   }) => (
     <div data-testid="mock-code-editor" data-filename={fileName}>
-      <input
+      <textarea
         aria-label="Editor content"
         onChange={(event) => onChange(event.target.value)}
       />
