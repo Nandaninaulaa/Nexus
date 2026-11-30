@@ -230,7 +230,12 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
     Object.defineProperty(terminalContainer, "clientWidth", { configurable: true, value: 800 });
     Object.defineProperty(terminalContainer, "clientHeight", { configurable: true, value: 400 });
 
-    // Initial fit reports the current grid.
+    // The initial frame can run before jsdom has measurable layout. Notify
+    // the observer after assigning dimensions, as the browser does when the
+    // terminal pane receives its first real size.
+    act(() => {
+      mockResizeObserverCallback?.();
+    });
     flushAnimationFrames();
     expect(mockFitFn).toHaveBeenCalledTimes(1);
     expect(onResize).toHaveBeenCalledTimes(1);
