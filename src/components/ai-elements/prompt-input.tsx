@@ -1267,7 +1267,7 @@ export const PromptInputVoiceButton = ({
     };
     recognition.onerror = () => setIsListening(false);
     recognition.onend = () => setIsListening(false);
-    recognitionRef.current = recognition;
+    recognitionRef.current = recognition as unknown as BrowserSpeechRecognition;
 
     try {
       recognition.start();
