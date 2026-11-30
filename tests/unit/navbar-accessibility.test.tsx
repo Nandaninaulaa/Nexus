@@ -344,8 +344,9 @@ describe("Navbar - Project rename duplicate submission and cancellation guards (
     fireEvent.blur(input);
 
     await waitFor(() => {
-      expect(screen.getByRole("textbox")).toHaveValue("Test Project");
-      expect(screen.getByRole("textbox")).toBeEnabled();
+      const renameInput = screen.getByRole("textbox") as HTMLInputElement;
+      expect(renameInput.value).toBe("Test Project");
+      expect(renameInput.disabled).toBe(false);
     });
     expect(mockRenameProject).toHaveBeenCalledTimes(1);
 
