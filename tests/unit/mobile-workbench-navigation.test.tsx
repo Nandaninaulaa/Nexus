@@ -77,7 +77,7 @@ function mockViewport(initiallyMobile: boolean) {
         configurable: true,
         value: nextMobile ? 320 : 1280,
       });
-      listeners.forEach((listener) => listener(mediaQuery));
+      listeners.forEach((listener) => listener({ matches: isMobile, media: mediaQuery.media } as MediaQueryListEvent));
     },
     restore() {
       if (matchMediaDescriptor) {
