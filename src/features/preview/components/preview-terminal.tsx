@@ -27,6 +27,7 @@ export const PreviewTerminal = ({
   const terminalRef = useRef<Terminal | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
   const lastLengthRef = useRef(0);
+  const previousProjectIdRef = useRef(projectId);
   const resizeFrameRef = useRef<number | null>(null);
   const lastDimensionsRef = useRef<{ cols: number; rows: number } | null>(null);
   const onDataRef = useRef(onData);
@@ -138,11 +139,14 @@ export const PreviewTerminal = ({
     };
   }, [disabled]);
 
-  // A terminal instance is reused across project navigation. Reset its
-  // buffer and output offset before consuming the newly active project's logs.
+  // A terminal instance is reused across project navigation. Clear it only
+  // when the active project actually changes (not on the initial mount).
   useEffect(() => {
-    terminalRef.current?.reset();
+    if (previousProjectIdRef.current === projectId) return;
+
+    terminalRef.current?.clear();
     lastLengthRef.current = 0;
+    previousProjectIdRef.current = projectId;
   }, [projectId]);
 
   // Handle output streaming
