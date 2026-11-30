@@ -1220,7 +1220,7 @@ const getSpeechRecognitionConstructor = () => {
     return undefined;
   }
 
-  const speechWindow = window as Window & {
+  const speechWindow = window as unknown as {
     SpeechRecognition?: BrowserSpeechRecognitionConstructor;
     webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor;
   };
@@ -1251,7 +1251,7 @@ export const PromptInputVoiceButton = ({
       return;
     }
 
-    const Recognition = getSpeechRecognitionConstructor();
+    const Recognition = getSpeechRecognitionConstructor() as BrowserSpeechRecognitionConstructor | undefined;
     if (!Recognition) {
       return;
     }

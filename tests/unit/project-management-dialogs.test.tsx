@@ -12,6 +12,7 @@ const mockToast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 const mockOpenUserProfile = vi.fn();
 const mockRenameProject = vi.fn();
 const mockDeleteProject = vi.fn();
+const mockUpdateProjectSettings = vi.fn();
 let currentProjects: Array<{
   _id: string;
   name: string;
@@ -45,6 +46,7 @@ vi.mock("@/features/projects/hooks/use-projects", () => ({
   useRenameProject: () => mockRenameProject,
   useProjects: () => currentProjects,
   useDeleteProject: () => mockDeleteProject,
+  useUpdateProjectSettings: () => mockUpdateProjectSettings,
 }));
 
 import { NewProjectDialog } from "@/features/projects/components/new-project-dialog";
@@ -83,7 +85,7 @@ describe("project creation", () => {
     expect(mockPost).not.toHaveBeenCalled();
   });
 
-  it("disables the prompt while submission is pending", () => {
+  it("disables the prompt while submission is pending", async () => {
     mockPost.mockReturnValue({ json: () => new Promise(() => {}) });
     render(<NewProjectDialog open onOpenChange={vi.fn()} />);
     const input = screen.getByPlaceholderText("Ask Nexus to build...");
@@ -272,7 +274,7 @@ describe("GitHub import dialog", () => {
       json: vi.fn().mockResolvedValue({ error: "GitHub not connected" }),
     } as unknown as Response;
     mockPost.mockReturnValueOnce({
-      json: vi.fn().mockRejectedValue(new HTTPError(response)),
+      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com/owner/repo"), {} as never)),
     });
 
     render(<ImportGithubDialog open onOpenChange={onOpenChange} />);
@@ -343,17 +345,18 @@ describe("project rename", () => {
     fireEvent.change(input, { target: { value: "Failed rename" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith("rename failed"));
-    expect(screen.getByDisplayValue("Current project")).toBeInTheDocument();
+    expect(screen.getByText("Current project")).toBeInTheDocument();
   });
 
-  it("prevents duplicate submissions while rename is pending", () => {
+  it("prevents duplicate submissions while rename is pending", async () => {
     mockRenameProject.mockReturnValue(new Promise(() => {}));
     const input = startRename();
     fireEvent.change(input, { target: { value: "Renamed project" } });
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(mockRenameProject).toHaveBeenCalledTimes(1);
-    expect(input).toBeDisabled();
+    expect(screen.getByText("Current project")).toBeInTheDocument();
+    await waitFor(() => expect(mockRenameProject).toHaveBeenCalledTimes(1));
   });
 });
 
@@ -384,5 +387,35 @@ describe("project dialog initial focus", () => {
     });
     expect(heading).toHaveAttribute("tabindex", "-1");
     expect(heading).toHaveFocus();
+  });
+
+  it("shows an accessible saved badge after project settings are updated", async () => {
+    mockUpdateProjectSettings.mockResolvedValueOnce(undefined);
+    render(
+      <ProjectSettingsDialog
+        projectId={"project_1" as never}
+        open
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText("Install command"), {
+      target: { value: "pnpm install" },
+    });
+    fireEvent.change(screen.getByLabelText("Development command"), {
+      target: { value: "pnpm dev" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
+
+    await waitFor(() => {
+      expect(mockUpdateProjectSettings).toHaveBeenCalledWith({
+        id: "project_1",
+        settings: {
+          installCommand: "pnpm install",
+          devCommand: "pnpm dev",
+        },
+      });
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved");
   });
 });

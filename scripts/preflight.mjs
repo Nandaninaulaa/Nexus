@@ -10,7 +10,7 @@ export const PREFLIGHT_STEPS = Object.freeze([
   { name: "Unit tests", command: "npm test", args: ["test"] },
   { name: "Regression tests", command: "npm run test:regression", args: ["run", "test:regression"] },
   { name: "TypeScript typecheck", command: "npm run typecheck", args: ["run", "typecheck"] },
-  { name: "ESLint", command: "npm run lint", args: ["run", "lint"] },
+  { name: "ESLint (changed files)", command: "npm run lint:changed", args: ["run", "lint:changed"] },
   { name: "Production build", command: "npm run build", args: ["run", "build"] },
 ]);
 

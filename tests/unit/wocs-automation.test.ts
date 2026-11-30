@@ -12,8 +12,15 @@ import {
   parseSlashCommand,
 } from '../../.github/scripts/wocs/utils.mjs';
 
-function createMockClient(overrides = {}) {
-  return {
+function createMockClient(overrides: Partial<GitHubClient> = {}): GitHubClient {
+  const client = new GitHubClient({
+    token: 'test-token',
+    owner: 'test-owner',
+    repo: 'test-repo',
+    fetchImpl: vi.fn(),
+  });
+
+  return Object.assign(client, {
     acquireRepoLock: vi.fn().mockResolvedValue('refs/wocs/claim-lock'),
     releaseRepoLock: vi.fn().mockResolvedValue(undefined),
     getIssue: vi.fn(),
@@ -28,7 +35,7 @@ function createMockClient(overrides = {}) {
     requestReviewers: vi.fn().mockResolvedValue({}),
     getCollaboratorPermission: vi.fn().mockResolvedValue({ permission: 'read' }),
     ...overrides,
-  };
+  }) as unknown as GitHubClient;
 }
 
 describe('WOCS Utils', () => {
@@ -112,7 +119,7 @@ describe('WOCS Issue Claim & Unclaim', () => {
       { baseSha: 'abc123' }
     );
 
-    expect(res.status).toBe('claimed');
+    expect(res).toMatchObject({ status: 'claimed' });
     expect(client.addAssignees).toHaveBeenCalledWith(42, ['alice']);
     expect(client.addLabels).toHaveBeenCalledWith(42, ['claimed']);
     expect(client.releaseRepoLock).toHaveBeenCalled();
@@ -133,8 +140,8 @@ describe('WOCS Issue Claim & Unclaim', () => {
       { baseSha: 'abc123' }
     );
 
-    expect(res.status).toBe('claimed');
-    expect(res.openCount).toBe(5);
+    expect(res).toMatchObject({ status: 'claimed' });
+    expect(res).toMatchObject({ openCount: 5 });
   });
 
   it('rejects claim when user has 5 open assigned issues', async () => {
@@ -152,7 +159,7 @@ describe('WOCS Issue Claim & Unclaim', () => {
       { baseSha: 'abc123' }
     );
 
-    expect(res.status).toBe('rejected-limit-reached');
+    expect(res).toMatchObject({ status: 'rejected-limit-reached' });
     expect(client.addAssignees).not.toHaveBeenCalled();
     expect(client.releaseRepoLock).toHaveBeenCalled();
   });
@@ -195,7 +202,7 @@ describe('WOCS Issue Claim & Unclaim', () => {
       { baseSha: 'abc123' }
     );
 
-    expect(res.status).toBe('rejected-already-assigned');
+    expect(res).toMatchObject({ status: 'rejected-already-assigned' });
     expect(client.addAssignees).not.toHaveBeenCalled();
   });
 
@@ -325,7 +332,7 @@ describe('WOCS Issue Claim & Unclaim', () => {
       issue: { number: 42 },
       comment: { body: '/unclaim', user: { login: 'charlie', type: 'User' } },
     });
-    expect(unauthRes.status).toBe('rejected-unauthorized');
+    expect(unauthRes).toMatchObject({ status: 'rejected-unauthorized' });
     expect(unauthClient.removeAssignees).not.toHaveBeenCalled();
 
     // Maintainer
@@ -337,7 +344,7 @@ describe('WOCS Issue Claim & Unclaim', () => {
       issue: { number: 42 },
       comment: { body: '/unclaim', user: { login: 'shashankkshyp', type: 'User' } },
     });
-    expect(maintRes.status).toBe('unclaimed');
+    expect(maintRes).toMatchObject({ status: 'unclaimed' });
     expect(maintClient.removeAssignees).toHaveBeenCalledWith(42, ['alice']);
     expect(maintClient.removeLabel).toHaveBeenCalledWith(42, 'claimed');
   });

@@ -24,14 +24,14 @@ describe("contributor preflight", () => {
       "npm test",
       "npm run test:regression",
       "npm run typecheck",
-      "npm run lint",
+      "npm run lint:changed",
       "npm run build",
     ]);
     expect(runCommand.mock.calls.map((call) => call[1])).toEqual([
       ["C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js", "test"],
       ["C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js", "run", "test:regression"],
       ["C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js", "run", "typecheck"],
-      ["C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js", "run", "lint"],
+      ["C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js", "run", "lint:changed"],
       ["C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js", "run", "build"],
     ]);
     expect(runCommand.mock.calls.every((call) => call[0] === "C:/Program Files/nodejs/node.exe")).toBe(true);
