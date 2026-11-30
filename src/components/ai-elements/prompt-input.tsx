@@ -1220,7 +1220,7 @@ const getSpeechRecognitionConstructor = () => {
     return undefined;
   }
 
-  const speechWindow = window as Window & {
+  const speechWindow = window as unknown as {
     SpeechRecognition?: BrowserSpeechRecognitionConstructor;
     webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor;
   };
