@@ -224,18 +224,19 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
 
   it("reports changed terminal dimensions once when pane resize notifications are bursty", () => {
     const onResize = vi.fn();
-    const { container } = render(<PreviewTerminal onResize={onResize} />);
-    const terminalContainer = container.querySelector(".bg-sidebar") as HTMLDivElement;
 
-    Object.defineProperty(terminalContainer, "clientWidth", { configurable: true, value: 800 });
-    Object.defineProperty(terminalContainer, "clientHeight", { configurable: true, value: 400 });
-
-    // The initial frame can run before jsdom has measurable layout. Notify
-    // the observer after assigning dimensions, as the browser does when the
-    // terminal pane receives its first real size.
-    act(() => {
-      mockResizeObserverCallback?.();
+    // Make the terminal pane measurable before its mount effect schedules
+    // the initial fit. jsdom otherwise reports zero dimensions during layout.
+    Object.defineProperty(HTMLDivElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 800,
     });
+    Object.defineProperty(HTMLDivElement.prototype, "clientHeight", {
+      configurable: true,
+      get: () => 400,
+    });
+
+    render(<PreviewTerminal onResize={onResize} />);
     flushAnimationFrames();
     expect(mockFitFn).toHaveBeenCalledTimes(1);
     expect(onResize).toHaveBeenCalledTimes(1);
