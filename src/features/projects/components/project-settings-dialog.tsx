@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CheckCircle2Icon, SettingsIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -49,13 +49,6 @@ export const ProjectSettingsDialog = ({
 
   const currentInstallCommand = project?.settings?.installCommand ?? "";
   const currentDevCommand = project?.settings?.devCommand ?? "";
-
-  useEffect(() => {
-    if (open && project) {
-      setInstallCommand(currentInstallCommand);
-      setDevCommand(currentDevCommand);
-    }
-  }, [open, project, currentInstallCommand, currentDevCommand]);
 
   const handleDelete = async () => {
     setIsDeleting(true);
