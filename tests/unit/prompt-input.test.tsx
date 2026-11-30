@@ -103,7 +103,7 @@ describe("conversation prompt composer", () => {
 
   it("uses browser speech recognition and inserts its transcript", () => {
     class MockSpeechRecognition {
-      static instance: MockSpeechRecognition;
+      static instance: MockSpeechRecognition | undefined;
 
       constructor() {
         MockSpeechRecognition.instance = this;
