@@ -9,7 +9,7 @@ let mockResetFn = vi.fn();
 let mockWriteFn = vi.fn();
 let mockDisposeFn = vi.fn();
 let mockFocusFn = vi.fn();
-const mockFitFn = vi.fn();
+const { mockFitFn } = vi.hoisted(() => ({ mockFitFn: vi.fn() }));
 let mockTerminalInstances: Array<{ cols: number; rows: number }> = [];
 let mockResizeObserverCallback: (() => void) | null = null;
 const mockAnimationFrames = new Map<number, FrameRequestCallback>();
