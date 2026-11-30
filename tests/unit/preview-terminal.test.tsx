@@ -146,15 +146,26 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
     mockResizeObserverCallback = null;
     mockAnimationFrames.clear();
     mockAnimationFrameId = 0;
-    // Mock the exact window APIs used by PreviewTerminal. Spying directly on
-    // window avoids globalThis/window divergence in the jsdom runner.
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback: FrameRequestCallback) => {
+    // Install the scheduler directly on the jsdom window. Defining the
+    // properties avoids spy wrappers being bypassed by the environment's
+    // global/window animation-frame bindings.
+    const requestFrame = (callback: FrameRequestCallback) => {
       const id = ++mockAnimationFrameId;
       mockAnimationFrames.set(id, callback);
       return id;
-    });
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id: number) => {
+    };
+    const cancelFrame = (id: number) => {
       mockAnimationFrames.delete(id);
+    };
+    Object.defineProperty(window, "requestAnimationFrame", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(requestFrame),
+    });
+    Object.defineProperty(window, "cancelAnimationFrame", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(cancelFrame),
     });
     mockRestart = vi.fn();
     mockTerminalOutput = "";
