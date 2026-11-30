@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Doc, Id } from "../../../../convex/_generated/dataModel";
+import type { Doc, Id } from "../../convex/_generated/dataModel";
 import {
   isBinaryContent,
   searchFilesByContent,

@@ -26,9 +26,11 @@ vi.mock("allotment", async () => {
       </div>
     );
   });
+  AllotmentComponent.displayName = "MockAllotment";
   const Pane = ({ children, minSize }: { children: React.ReactNode; minSize?: number }) => (
     <div data-testid="allotment-pane" data-min-size={minSize}>{children}</div>
   );
+  Pane.displayName = "MockAllotmentPane";
   return { Allotment: Object.assign(AllotmentComponent, { Pane }) };
 });
 
@@ -58,7 +60,7 @@ describe("workbench panel sizing (Issue #165)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(window, "matchMedia", {
-      configurable: true,
+configurable: true,
       writable: true,
       value: vi.fn().mockImplementation((query: string) => ({
         matches: false,
@@ -66,8 +68,8 @@ describe("workbench panel sizing (Issue #165)", () => {
         onchange: null,
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
+addListener: vi.fn(),
+removeListener: vi.fn(),
         dispatchEvent: vi.fn(),
       })),
     });

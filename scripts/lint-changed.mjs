@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 
-let baseRef = process.env.BASE_REF || process.argv[2];
+let baseRef = process.env.BASE_REF || process.env.GITHUB_BASE_REF || process.argv[2];
 const ZERO_SHA = /^0+$/;
 
 // If baseRef is missing, empty, or an all-zero SHA (e.g. initial push / tag), resolve to default

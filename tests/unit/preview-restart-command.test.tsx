@@ -6,7 +6,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 
 import { ProjectIdView } from "@/features/projects/components/project-id-view";
 import { usePreviewRestartStore } from "@/features/preview/store/use-preview-restart-store";
-import { Id } from "../../../../convex/_generated/dataModel";
+import type { Id } from "../../convex/_generated/dataModel";
 
 // Polyfill ResizeObserver and scrollIntoView for jsdom (needed by cmdk / Radix)
 global.ResizeObserver = class ResizeObserver {
