@@ -274,7 +274,7 @@ describe("GitHub import dialog", () => {
       json: vi.fn().mockResolvedValue({ error: "GitHub not connected" }),
     } as unknown as Response;
     mockPost.mockReturnValueOnce({
-      json: vi.fn().mockRejectedValue(new HTTPError(response)),
+      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com"), {})),
     });
 
     render(<ImportGithubDialog open onOpenChange={onOpenChange} />);
