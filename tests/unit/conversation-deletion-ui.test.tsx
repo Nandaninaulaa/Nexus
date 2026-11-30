@@ -212,7 +212,7 @@ describe("Conversation Deletion UI & Selection Tests", () => {
       );
 
       // Initially conv_1 is active in sidebar header
-      expect(screen.getByTestId ? true : screen.getAllByText("First Conversation").length >= 1).toBe(true);
+      expect(screen.getAllByText("First Conversation").length).toBeGreaterThan(0);
 
       // Open past conversations and delete conv_2 (inactive)
       fireEvent.click(screen.getByRole("button", { name: "Past conversations" }));
