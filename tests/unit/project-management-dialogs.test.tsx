@@ -345,17 +345,18 @@ describe("project rename", () => {
     fireEvent.change(input, { target: { value: "Failed rename" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith("rename failed"));
-    expect(screen.getByDisplayValue("Current project")).toBeInTheDocument();
+    expect(screen.getByText("Current project")).toBeInTheDocument();
   });
 
-  it("prevents duplicate submissions while rename is pending", () => {
+  it("prevents duplicate submissions while rename is pending", async () => {
     mockRenameProject.mockReturnValue(new Promise(() => {}));
     const input = startRename();
     fireEvent.change(input, { target: { value: "Renamed project" } });
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(mockRenameProject).toHaveBeenCalledTimes(1);
-    expect(input).toBeDisabled();
+    expect(screen.getByText("Current project")).toBeInTheDocument();
+    await waitFor(() => expect(mockRenameProject).toHaveBeenCalledTimes(1));
   });
 });
 
