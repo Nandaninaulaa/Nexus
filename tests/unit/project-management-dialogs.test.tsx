@@ -85,7 +85,7 @@ describe("project creation", () => {
     expect(mockPost).not.toHaveBeenCalled();
   });
 
-  it("disables the prompt while submission is pending", () => {
+  it("disables the prompt while submission is pending", async () => {
     mockPost.mockReturnValue({ json: () => new Promise(() => {}) });
     render(<NewProjectDialog open onOpenChange={vi.fn()} />);
     const input = screen.getByPlaceholderText("Ask Nexus to build...");
