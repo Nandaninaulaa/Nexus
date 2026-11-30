@@ -35,7 +35,7 @@ function createMockClient(overrides: Partial<GitHubClient> = {}): GitHubClient {
     requestReviewers: vi.fn().mockResolvedValue({}),
     getCollaboratorPermission: vi.fn().mockResolvedValue({ permission: 'read' }),
     ...overrides,
-  });
+  }) as unknown as GitHubClient;
 }
 
 describe('WOCS Utils', () => {
