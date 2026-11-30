@@ -93,9 +93,8 @@ export const PreviewTerminal = ({
         return;
       }
       try {
-        const { clientWidth, clientHeight } = containerRef.current;
-        if (clientWidth <= 0 || clientHeight <= 0) return;
-
+        // Let the fit addon handle temporarily hidden/zero-sized containers.
+        // It safely no-ops or throws when the element cannot be measured.
         fitAddon.fit();
         const dimensions = { cols: terminal.cols, rows: terminal.rows };
         if (dimensions.cols <= 0 || dimensions.rows <= 0) return;
