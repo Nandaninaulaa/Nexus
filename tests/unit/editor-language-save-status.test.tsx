@@ -120,7 +120,7 @@ describe("EditorView language and save status (issue #163)", () => {
     );
 
     fireEvent.change(screen.getByRole("textbox", { name: "Editor content" }), {
-      target: { value: "Hi 🌍\\nthere\\tfriend" },
+      target: { value: "Hi 🌍\nthere\tfriend" },
     });
 
     expect(screen.getByTestId("editor-document-count").textContent).toBe(
@@ -128,7 +128,7 @@ describe("EditorView language and save status (issue #163)", () => {
     );
 
     fireEvent.change(screen.getByRole("textbox", { name: "Editor content" }), {
-      target: { value: "  \\n\\t " },
+      target: { value: "  \n\t " },
     });
 
     expect(screen.getByTestId("editor-document-count").textContent).toBe(
