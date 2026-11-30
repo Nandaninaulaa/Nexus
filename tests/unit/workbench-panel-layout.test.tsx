@@ -26,9 +26,11 @@ vi.mock("allotment", async () => {
       </div>
     );
   });
+  AllotmentComponent.displayName = "MockAllotment";
   const Pane = ({ children, minSize }: { children: React.ReactNode; minSize?: number }) => (
     <div data-testid="allotment-pane" data-min-size={minSize}>{children}</div>
   );
+  Pane.displayName = "MockAllotmentPane";
   return { Allotment: Object.assign(AllotmentComponent, { Pane }) };
 });
 
