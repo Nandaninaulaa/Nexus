@@ -112,6 +112,42 @@ describe("EditorView language and save status (issue #163)", () => {
     expect(screen.getByRole("status").textContent).toContain("Saved");
   });
 
+  it("shows live word and Unicode-aware character counts for the active buffer", () => {
+    render(<EditorView projectId={projectId} />);
+
+    expect(screen.getByTestId("editor-document-count").textContent).toBe(
+      "Words: 4 · Characters: 16",
+    );
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Editor content" }), {
+      target: { value: "Hi 🌍\\nthere\\tfriend" },
+    });
+
+    expect(screen.getByTestId("editor-document-count").textContent).toBe(
+      "Words: 3 · Characters: 17",
+    );
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Editor content" }), {
+      target: { value: "  \\n\\t " },
+    });
+
+    expect(screen.getByTestId("editor-document-count").textContent).toBe(
+      "Words: 0 · Characters: 5",
+    );
+  });
+
+  it("recalculates counts when switching between files", () => {
+    render(<EditorView projectId={projectId} />);
+
+    act(() => {
+      useEditorStore.getState().setActiveTab(projectId, markdownFile);
+    });
+
+    expect(screen.getByTestId("editor-document-count").textContent).toBe(
+      "Words: 2 · Characters: 7",
+    );
+  });
+
   it("uses Plain Text for an unknown extension", () => {
     act(() => {
       useEditorStore.getState().setActiveTab(projectId, unknownFile);
