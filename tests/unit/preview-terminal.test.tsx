@@ -14,6 +14,8 @@ let mockTerminalInstances: Array<{ cols: number; rows: number }> = [];
 let mockResizeObserverCallback: (() => void) | null = null;
 const mockAnimationFrames = new Map<number, FrameRequestCallback>();
 let mockAnimationFrameId = 0;
+let originalWindowAnimationFrameDescriptor: PropertyDescriptor | undefined;
+let originalWindowCancelAnimationFrameDescriptor: PropertyDescriptor | undefined;
 const mockOnDataFn = vi.fn(() => ({ dispose: vi.fn() }));
 const mockSetPreviewLayout = vi.fn();
 
@@ -154,9 +156,26 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
     vi.stubGlobal("cancelAnimationFrame", (id: number) => {
       mockAnimationFrames.delete(id);
     });
-    // xterm's resize scheduling uses the window animation-frame APIs.
-    window.requestAnimationFrame = globalThis.requestAnimationFrame;
-    window.cancelAnimationFrame = globalThis.cancelAnimationFrame;
+    // Explicitly replace jsdom's window methods so scheduled fits use the
+    // same deterministic frame queue drained by flushAnimationFrames().
+    originalWindowAnimationFrameDescriptor = Object.getOwnPropertyDescriptor(window, "requestAnimationFrame");
+    originalWindowCancelAnimationFrameDescriptor = Object.getOwnPropertyDescriptor(window, "cancelAnimationFrame");
+    Object.defineProperty(window, "requestAnimationFrame", {
+      configurable: true,
+      writable: true,
+      value: (callback: FrameRequestCallback) => {
+        const id = ++mockAnimationFrameId;
+        mockAnimationFrames.set(id, callback);
+        return id;
+      },
+    });
+    Object.defineProperty(window, "cancelAnimationFrame", {
+      configurable: true,
+      writable: true,
+      value: (id: number) => {
+        mockAnimationFrames.delete(id);
+      },
+    });
     mockRestart = vi.fn();
     mockTerminalOutput = "";
     mockStatus = "ready";
@@ -179,6 +198,16 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    if (originalWindowAnimationFrameDescriptor) {
+      Object.defineProperty(window, "requestAnimationFrame", originalWindowAnimationFrameDescriptor);
+    } else {
+      Reflect.deleteProperty(window, "requestAnimationFrame");
+    }
+    if (originalWindowCancelAnimationFrameDescriptor) {
+      Object.defineProperty(window, "cancelAnimationFrame", originalWindowCancelAnimationFrameDescriptor);
+    } else {
+      Reflect.deleteProperty(window, "cancelAnimationFrame");
+    }
     mockAnimationFrames.clear();
   });
 
