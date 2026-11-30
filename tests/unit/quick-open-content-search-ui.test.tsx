@@ -5,7 +5,7 @@ import React from "react";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 
 import { ProjectIdView } from "@/features/projects/components/project-id-view";
-import { Id, Doc } from "../../../../convex/_generated/dataModel";
+import type { Id, Doc } from "../../convex/_generated/dataModel";
 
 // Polyfill ResizeObserver and scrollIntoView for jsdom
 global.ResizeObserver = class ResizeObserver {
