@@ -111,7 +111,7 @@ export const PreviewTerminal = ({
 
     const scheduleFit = () => {
       if (resizeFrameRef.current !== null) return;
-      resizeFrameRef.current = requestAnimationFrame(() => {
+      resizeFrameRef.current = window.requestAnimationFrame(() => {
         resizeFrameRef.current = null;
         handleFit();
       });
@@ -128,7 +128,7 @@ export const PreviewTerminal = ({
 
     return () => {
       if (resizeFrameRef.current !== null) {
-        cancelAnimationFrame(resizeFrameRef.current);
+        window.cancelAnimationFrame(resizeFrameRef.current);
         resizeFrameRef.current = null;
       }
       window.removeEventListener("resize", scheduleFit);
