@@ -7,6 +7,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 
 interface PreviewTerminalProps {
+  projectId?: string;
   output?: string;
   onData?: (data: string) => void;
   onResize?: (dimensions: { cols: number; rows: number }) => void;
@@ -15,6 +16,7 @@ interface PreviewTerminalProps {
 }
 
 export const PreviewTerminal = ({
+  projectId,
   output = "",
   onData,
   onResize,
@@ -135,6 +137,13 @@ export const PreviewTerminal = ({
       fitAddonRef.current = null;
     };
   }, [disabled]);
+
+  // A terminal instance is reused across project navigation. Reset its
+  // buffer and output offset before consuming the newly active project's logs.
+  useEffect(() => {
+    terminalRef.current?.reset();
+    lastLengthRef.current = 0;
+  }, [projectId]);
 
   // Handle output streaming
   useEffect(() => {
