@@ -260,6 +260,7 @@ export const Tree = ({
                 level={level + 1}
                 projectId={projectId}
                 expandKey={expandKey}
+                collapseKey={collapseKey}
               />
             ))}
           </>
@@ -305,6 +306,7 @@ export const Tree = ({
               level={level + 1}
               projectId={projectId}
               expandKey={expandKey}
+              collapseKey={collapseKey}
             />
           ))}
         </>
