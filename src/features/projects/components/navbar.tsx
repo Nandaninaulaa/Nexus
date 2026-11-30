@@ -66,13 +66,12 @@ export const Navbar = ({
       return;
     }
 
-    setIsRenaming(false);
     setIsRenamePending(true);
     try {
       await renameProject({ id: projectId, name: trimmedName });
+      setIsRenaming(false);
     } catch (error) {
       console.error(error);
-      setIsRenaming(false);
       setName(project.name);
       toast.error(error instanceof Error ? error.message : "Unable to rename project");
     } finally {
