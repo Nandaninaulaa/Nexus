@@ -53,6 +53,7 @@ export const PastConversationsDialog = ({
   const renameConversation = useRenameConversation();
   const deleteConversation = useDeleteConversation();
 
+  const [searchQuery, setSearchQuery] = useState("");
   const [editingId, setEditingId] = useState<Id<"conversations"> | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [isRenaming, setIsRenaming] = useState(false);
@@ -153,6 +154,11 @@ export const PastConversationsDialog = ({
     }
   };
 
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
+  const filteredConversations = conversations?.filter((conversation) =>
+    conversation.title.toLocaleLowerCase().includes(normalizedQuery),
+  );
+
   return (
     <>
       <CommandDialog
@@ -167,11 +173,15 @@ export const PastConversationsDialog = ({
         title="Past Conversations"
         description="Search and select a past conversation"
       >
-        <CommandInput placeholder="Search conversations..." />
+        <CommandInput
+          placeholder="Search conversations..."
+          value={searchQuery}
+          onValueChange={setSearchQuery}
+        />
         <CommandList>
           <CommandEmpty>No conversations found.</CommandEmpty>
           <CommandGroup heading="Conversations">
-            {conversations?.map((conversation) => {
+            {filteredConversations?.map((conversation) => {
               const isEditing = editingId === conversation._id;
 
               return (
