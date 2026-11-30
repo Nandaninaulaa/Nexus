@@ -23,7 +23,7 @@ vi.mock("ky", () => ({
   default: { post: (...args: unknown[]) => mockPost(...args) },
   HTTPError: class HTTPError extends Error {
     response: Response;
-    constructor(response: Response) {
+    constructor(response: Response, _request: Request, _options: unknown) {
       super("HTTPError");
       this.response = response;
     }
