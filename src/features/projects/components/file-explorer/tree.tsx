@@ -28,16 +28,19 @@ export const Tree = ({
   level = 0,
   projectId,
   expandKey = 0,
+  collapseKey = 0,
 }: {
   item: Doc<"files">;
   level?: number;
   projectId: Id<"projects">;
   expandKey?: number;
+  collapseKey?: number;
 }) => {
   const [isOpen, setIsOpen] = useState(expandKey > 0 && item.type === "folder");
   const [isRenaming, setIsRenaming] = useState(false);
   const [creating, setCreating] = useState<"file" | "folder" | null>(null);
   const lastProcessedExpandKeyRef = useRef(expandKey);
+  const lastProcessedCollapseKeyRef = useRef(collapseKey);
 
   useEffect(() => {
     if (expandKey > 0 && item.type === "folder" && expandKey !== lastProcessedExpandKeyRef.current) {
@@ -45,6 +48,13 @@ export const Tree = ({
       setIsOpen(true);
     }
   }, [expandKey, item.type]);
+
+  useEffect(() => {
+    if (item.type === "folder" && collapseKey !== lastProcessedCollapseKeyRef.current) {
+      lastProcessedCollapseKeyRef.current = collapseKey;
+      setIsOpen(false);
+    }
+  }, [collapseKey, item.type]);
 
   const renameFile = useRenameFile({
     projectId,
@@ -220,6 +230,7 @@ export const Tree = ({
                 level={level + 1}
                 projectId={projectId}
                 expandKey={expandKey}
+                collapseKey={collapseKey}
               />
             ))}
           </>
