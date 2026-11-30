@@ -117,9 +117,11 @@ export const PreviewTerminal = ({
       });
     };
 
-    // Schedule the initial fit after the browser has completed layout. This
-    // also lets the initial ResizeObserver notification share the same frame.
-    scheduleFit();
+    // Fit immediately after the terminal is attached. The observer below
+    // handles subsequent layout changes and coalesces resize bursts per frame.
+    // Running the first fit directly also avoids losing the initial fit when
+    // the browser/test environment does not deliver an animation frame.
+    handleFit();
 
     const resizeObserver = new ResizeObserver(scheduleFit);
     resizeObserver.observe(containerRef.current);
