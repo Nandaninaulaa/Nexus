@@ -117,10 +117,10 @@ export const PreviewTerminal = ({
       });
     };
 
-    // Schedule the initial fit so the browser can finish laying out the
-    // terminal container first. ResizeObserver and window resize events use
-    // the same scheduler, keeping burst notifications coalesced.
-    scheduleFit();
+    // Attempt an initial fit immediately. If the pane is not measurable yet,
+    // FitAddon safely no-ops or throws; ResizeObserver will schedule another
+    // fit as soon as the browser completes the pane layout.
+    handleFit();
 
     const resizeObserver = new ResizeObserver(scheduleFit);
     resizeObserver.observe(containerRef.current);
