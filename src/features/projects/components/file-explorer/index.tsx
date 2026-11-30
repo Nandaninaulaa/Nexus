@@ -153,11 +153,12 @@ export const FileExplorer = ({
             )}
             {rootFiles?.map((item) => (
               <Tree
-                key={`${item._id}-${collapseKey}`}
+                key={item._id}
                 item={item}
                 level={0}
                 projectId={projectId}
                 expandKey={expandKey}
+                collapseKey={collapseKey}
               />
             ))}
           </>
