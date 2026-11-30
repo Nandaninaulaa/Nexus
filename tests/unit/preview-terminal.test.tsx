@@ -201,6 +201,8 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    delete (HTMLDivElement.prototype as Partial<HTMLDivElement>).clientWidth;
+    delete (HTMLDivElement.prototype as Partial<HTMLDivElement>).clientHeight;
     mockAnimationFrames.clear();
   });
 
