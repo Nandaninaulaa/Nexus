@@ -18,11 +18,17 @@ const mockOnDataFn = vi.fn(() => ({ dispose: vi.fn() }));
 const mockSetPreviewLayout = vi.fn();
 
 const flushAnimationFrames = () => {
-  const callbacks = Array.from(mockAnimationFrames.values());
-  mockAnimationFrames.clear();
-  act(() => {
-    callbacks.forEach((callback) => callback(0));
-  });
+  // Drain frames scheduled by layout/observer callbacks as well as the
+  // original request. The browser may enqueue another frame during a fit.
+  let iterations = 0;
+  while (mockAnimationFrames.size > 0 && iterations < 10) {
+    const callbacks = Array.from(mockAnimationFrames.values());
+    mockAnimationFrames.clear();
+    act(() => {
+      callbacks.forEach((callback) => callback(0));
+    });
+    iterations += 1;
+  }
 };
 
 vi.mock("@xterm/xterm", () => {
