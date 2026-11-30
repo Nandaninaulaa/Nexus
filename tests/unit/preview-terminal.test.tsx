@@ -185,7 +185,8 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
       <PreviewTerminal projectId="project-2" output="new project output" />,
     );
 
-    expect(mockResetFn).toHaveBeenCalledTimes(1);
+    expect(mockClearFn).toHaveBeenCalledTimes(1);
+    expect(mockResetFn).not.toHaveBeenCalled();
     expect(mockWriteFn).toHaveBeenCalledTimes(2);
     expect(mockWriteFn.mock.calls[1][0]).toBe("new project output");
   });
