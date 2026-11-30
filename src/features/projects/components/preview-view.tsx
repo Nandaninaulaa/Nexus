@@ -330,6 +330,7 @@ export const PreviewView = ({
                   </div>
                 </div>
                 <PreviewTerminal
+                  projectId={projectId}
                   output={terminalOutput}
                   onData={sendTerminalInput}
                   onResize={resizeTerminal}
