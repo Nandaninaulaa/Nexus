@@ -102,10 +102,11 @@ describe("conversation prompt composer", () => {
   });
 
   it("uses browser speech recognition and inserts its transcript", () => {
-    let recognitionInstance: MockSpeechRecognition | undefined;
     class MockSpeechRecognition {
+      static instance: MockSpeechRecognition;
+
       constructor() {
-        recognitionInstance = this;
+        MockSpeechRecognition.instance = this;
       }
       lang = "";
       interimResults = false;
@@ -132,16 +133,16 @@ describe("conversation prompt composer", () => {
     });
     fireEvent.click(voiceButton);
 
-    expect(recognitionInstance?.start).toHaveBeenCalledTimes(1);
+    expect(MockSpeechRecognition.instance?.start).toHaveBeenCalledTimes(1);
     expect(voiceButton.getAttribute("aria-pressed")).toBe("true");
 
-    recognitionInstance?.onresult?.({
+    MockSpeechRecognition.instance?.onresult?.({
       results: [[{ transcript: "recognized words" }]],
     });
     expect(onTranscript).toHaveBeenCalledWith("recognized words");
 
     fireEvent.click(screen.getByRole("button", { name: "Stop voice input" }));
-    expect(recognitionInstance?.stop).toHaveBeenCalledTimes(1);
+    expect(MockSpeechRecognition.instance?.stop).toHaveBeenCalledTimes(1);
   });
 
   it("preserves Enter and Shift+Enter keyboard behavior", async () => {
