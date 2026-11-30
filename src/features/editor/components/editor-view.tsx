@@ -187,7 +187,7 @@ export const EditorView = ({
     const trimmedValue = editorValue.trim();
 
     return {
-      wordCount: trimmedValue ? trimmedValue.split(/\\s+/u).length : 0,
+      wordCount: trimmedValue ? trimmedValue.split(/\s+/u).length : 0,
       characterCount: Array.from(editorValue).length,
     };
   }, [editorValue]);
