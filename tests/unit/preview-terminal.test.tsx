@@ -52,13 +52,11 @@ vi.mock("@xterm/xterm", () => {
   };
 });
 
-vi.mock("@xterm/addon-fit", () => {
-  return {
-    FitAddon: vi.fn().mockImplementation(() => ({
-      fit: mockFitFn,
-    })),
-  };
-});
+vi.mock("@xterm/addon-fit", () => ({
+  FitAddon: class MockFitAddon {
+    fit = mockFitFn;
+  },
+}));
 
 // Mock CSS import
 vi.mock("@xterm/xterm/css/xterm.css", () => ({}));
