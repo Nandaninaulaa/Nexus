@@ -9,7 +9,7 @@ let mockResetFn = vi.fn();
 let mockWriteFn = vi.fn();
 let mockDisposeFn = vi.fn();
 let mockFocusFn = vi.fn();
-let mockFitFn = vi.fn();
+const mockFitFn = vi.fn();
 let mockTerminalInstances: Array<{ cols: number; rows: number }> = [];
 let mockResizeObserverCallback: (() => void) | null = null;
 const mockAnimationFrames = new Map<number, FrameRequestCallback>();
@@ -55,9 +55,7 @@ vi.mock("@xterm/xterm", () => {
 vi.mock("@xterm/addon-fit", () => {
   return {
     FitAddon: vi.fn().mockImplementation(() => ({
-      // Resolve the current spy when fit is invoked. beforeEach replaces the
-      // spy between tests, while the mocked addon module is initialized once.
-      fit: (...args: unknown[]) => mockFitFn(...args),
+      fit: mockFitFn,
     })),
   };
 });
@@ -143,7 +141,7 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
     mockWriteFn = vi.fn();
     mockDisposeFn = vi.fn();
     mockFocusFn = vi.fn();
-    mockFitFn = vi.fn();
+    mockFitFn.mockReset();
     mockTerminalInstances = [];
     mockResizeObserverCallback = null;
     mockAnimationFrames.clear();
