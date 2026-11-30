@@ -154,6 +154,9 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
     vi.stubGlobal("cancelAnimationFrame", (id: number) => {
       mockAnimationFrames.delete(id);
     });
+    // xterm's resize scheduling uses the window animation-frame APIs.
+    window.requestAnimationFrame = globalThis.requestAnimationFrame;
+    window.cancelAnimationFrame = globalThis.cancelAnimationFrame;
     mockRestart = vi.fn();
     mockTerminalOutput = "";
     mockStatus = "ready";
