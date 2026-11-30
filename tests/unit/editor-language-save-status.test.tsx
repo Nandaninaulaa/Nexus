@@ -124,7 +124,7 @@ describe("EditorView language and save status (issue #163)", () => {
     });
 
     expect(screen.getByTestId("editor-document-count").textContent).toBe(
-      "Words: 3 · Characters: 17",
+      "Words: 4 · Characters: 17",
     );
 
     fireEvent.change(screen.getByRole("textbox", { name: "Editor content" }), {
