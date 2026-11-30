@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangleIcon, CheckIcon, MapIcon, RefreshCwIcon, SaveIcon, WrapTextIcon } from "lucide-react";
 
 import { useFile, useUpdateFile } from "@/features/projects/hooks/use-files";
@@ -183,6 +183,15 @@ export const EditorView = ({
       ? activeTabData.buffer
       : (activeFile?.content ?? "");
 
+  const { wordCount, characterCount } = useMemo(() => {
+    const trimmedValue = editorValue.trim();
+
+    return {
+      wordCount: trimmedValue ? trimmedValue.split(/\\s+/u).length : 0,
+      characterCount: Array.from(editorValue).length,
+    };
+  }, [editorValue]);
+
   return (
     <div className="h-full flex flex-col">
       <div className="flex items-center">
@@ -261,9 +270,14 @@ export const EditorView = ({
             <span>Save</span>
           </Button>
           {isActiveFileText && (
-            <span className="text-muted-foreground select-none" data-testid="editor-cursor-position">
-              Ln {cursorPosition.line}, Col {cursorPosition.column}
-            </span>
+            <>
+              <span className="text-muted-foreground select-none" data-testid="editor-document-count">
+                Words: {wordCount} · Characters: {characterCount}
+              </span>
+              <span className="text-muted-foreground select-none" data-testid="editor-cursor-position">
+                Ln {cursorPosition.line}, Col {cursorPosition.column}
+              </span>
+            </>
           )}
         </div>
       </div>
