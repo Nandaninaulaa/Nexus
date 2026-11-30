@@ -77,7 +77,12 @@ function mockViewport(initiallyMobile: boolean) {
         configurable: true,
         value: nextMobile ? 320 : 1280,
       });
-      const event = new Event("change") as MediaQueryListEvent;\n      Object.defineProperties(event, {\n        matches: { value: isMobile },\n        media: { value: mediaQuery.media },\n      });\n      listeners.forEach((listener) => listener(event));
+      const event = new Event("change") as MediaQueryListEvent;
+      Object.defineProperties(event, {
+        matches: { value: isMobile },
+        media: { value: mediaQuery.media },
+      });
+      listeners.forEach((listener) => listener(event));
     },
     restore() {
       if (matchMediaDescriptor) {
