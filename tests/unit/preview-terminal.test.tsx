@@ -55,7 +55,9 @@ vi.mock("@xterm/xterm", () => {
 vi.mock("@xterm/addon-fit", () => {
   return {
     FitAddon: vi.fn().mockImplementation(() => ({
-      fit: mockFitFn,
+      // Resolve the current spy when fit is invoked. beforeEach replaces the
+      // spy between tests, while the mocked addon module is initialized once.
+      fit: (...args: unknown[]) => mockFitFn(...args),
     })),
   };
 });
