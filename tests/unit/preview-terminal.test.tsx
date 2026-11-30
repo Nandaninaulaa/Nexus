@@ -5,6 +5,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 
 // Mock @xterm/xterm and @xterm/addon-fit
 let mockClearFn = vi.fn();
+let mockResetFn = vi.fn();
 let mockWriteFn = vi.fn();
 let mockDisposeFn = vi.fn();
 let mockFocusFn = vi.fn();
@@ -32,6 +33,7 @@ vi.mock("@xterm/xterm", () => {
     open = vi.fn();
     loadAddon = vi.fn();
     clear = mockClearFn;
+    reset = mockResetFn;
     write = mockWriteFn;
     dispose = mockDisposeFn;
     focus = mockFocusFn;
@@ -129,6 +131,7 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockClearFn = vi.fn();
+    mockResetFn = vi.fn();
     mockWriteFn = vi.fn();
     mockDisposeFn = vi.fn();
     mockFocusFn = vi.fn();
@@ -168,6 +171,23 @@ describe("Issue #47 — Accessible Clear-Terminal Control", () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     mockAnimationFrames.clear();
+  });
+
+  it("resets the terminal buffer and output offset when the active project changes", () => {
+    const { rerender } = render(
+      <PreviewTerminal projectId="project-1" output="previous project output" />,
+    );
+
+    expect(mockWriteFn).toHaveBeenCalledTimes(1);
+    expect(mockWriteFn.mock.calls[0][0]).toBe("previous project output");
+
+    rerender(
+      <PreviewTerminal projectId="project-2" output="new project output" />,
+    );
+
+    expect(mockResetFn).toHaveBeenCalledTimes(1);
+    expect(mockWriteFn).toHaveBeenCalledTimes(2);
+    expect(mockWriteFn.mock.calls[1][0]).toBe("new project output");
   });
 
   it("reports changed terminal dimensions once when pane resize notifications are bursty", () => {
