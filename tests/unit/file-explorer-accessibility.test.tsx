@@ -347,7 +347,7 @@ describe("File and folder context menu Copy Path action", () => {
   });
 });
 
-describe("FileExplorer Expand All and Collapse All recursive functionality (Issue #99)", () => {
+describe("FileExplorer Expand All and Collapse All recursive functionality (Issues #99 and #189)", () => {
   const projectId = "proj_123" as Id<"projects">;
 
   // Folder and file fixtures matching nested hierarchy:
