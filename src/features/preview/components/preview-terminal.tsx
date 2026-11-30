@@ -117,9 +117,9 @@ export const PreviewTerminal = ({
       });
     };
 
-    // Fit immediately after opening so the initial terminal grid is reported
-    // even when the test/browser animation-frame queue has not started yet.
-    handleFit();
+    // Schedule the initial fit after the browser has completed layout. This
+    // also lets the initial ResizeObserver notification share the same frame.
+    scheduleFit();
 
     const resizeObserver = new ResizeObserver(scheduleFit);
     resizeObserver.observe(containerRef.current);
