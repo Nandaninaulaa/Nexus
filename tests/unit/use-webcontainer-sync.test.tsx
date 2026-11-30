@@ -6,7 +6,6 @@ const mocks = vi.hoisted(() => ({
   files: [] as Array<Record<string, unknown>>,
   boot: vi.fn(),
   serverReady: null as null | ((port: number, url: string) => void),
-  container: null as any,
 }));
 
 vi.mock("@webcontainer/api", () => ({
@@ -116,7 +115,6 @@ describe("useWebContainer file-sync recovery (Issue #117)", () => {
     mocks.files = [folder, sourceFile("initial content")];
     mocks.serverReady = null;
     container = createContainer();
-    mocks.container = container;
     mocks.boot.mockReset().mockResolvedValue(container);
   });
 
