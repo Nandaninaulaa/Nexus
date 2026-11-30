@@ -235,7 +235,7 @@ describe("GitHub Import Preview & Confirmation Flow (Issue #128)", () => {
     } as unknown as Response;
 
     mockPost.mockReturnValueOnce({
-      json: vi.fn().mockRejectedValue(new HTTPError(response)),
+      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com"), {})),
     });
 
     render(<ImportGithubDialog open={true} onOpenChange={onOpenChange} />);
