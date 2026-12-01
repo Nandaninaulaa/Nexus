@@ -92,7 +92,11 @@ export const ProjectIdView = ({
   const [prevProjectId, setPrevProjectId] = useState(projectId);
   const [isPending, startTransition] = useTransition();
 
-  const editorLayout = useAccessibleAllotment({
+  const {
+    allotmentRef,
+    containerRef,
+    onChange: handleEditorLayoutChange,
+  } = useAccessibleAllotment({
     label: "Resize file explorer",
     minSizes: [MIN_SIDEBAR_WIDTH, MIN_EDITOR_WIDTH],
     defaultSizes: [DEFAULT_SIDEBAR_WIDTH, DEFAULT_MAIN_SIZE],
@@ -103,9 +107,9 @@ export const ProjectIdView = ({
   }, []);
   const handleResetWorkbenchLayout = useCallback(() => {
     onResetWorkbenchLayout?.();
-    editorLayout.allotmentRef.current?.reset();
+    allotmentRef.current?.reset();
     previewLayoutResetRef.current?.();
-  }, [editorLayout.allotmentRef, onResetWorkbenchLayout]);
+  }, [allotmentRef, onResetWorkbenchLayout]);
 
   const editorTabRef = useRef<HTMLDivElement | null>(null);
   const previewTabRef = useRef<HTMLDivElement | null>(null);
@@ -295,7 +299,7 @@ export const ProjectIdView = ({
   };
 
   return (
-    <div ref={editorLayout.containerRef} className="h-full min-w-0 flex flex-col overflow-hidden">
+    <div ref={containerRef} className="h-full min-w-0 flex flex-col overflow-hidden">
       {mobileSurface !== undefined ? (
         <div
           data-testid="mobile-workbench-surfaces"
@@ -367,8 +371,8 @@ export const ProjectIdView = ({
                     )}
                   >
                     <Allotment
-                      ref={editorLayout.allotmentRef}
-                      onChange={editorLayout.onChange}
+                      ref={allotmentRef}
+                      onChange={handleEditorLayoutChange}
                       className="h-full w-full min-w-0"
                       defaultSizes={[DEFAULT_SIDEBAR_WIDTH, DEFAULT_MAIN_SIZE]}
                     >
