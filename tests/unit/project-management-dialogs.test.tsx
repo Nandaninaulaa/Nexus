@@ -23,7 +23,7 @@ vi.mock("ky", () => ({
   default: { post: (...args: unknown[]) => mockPost(...args) },
   HTTPError: class HTTPError extends Error {
     response: Response;
-    constructor(response: Response) {
+    constructor(response: Response, _request: Request, _options: unknown) {
       super("HTTPError");
       this.response = response;
     }
@@ -274,7 +274,7 @@ describe("GitHub import dialog", () => {
       json: vi.fn().mockResolvedValue({ error: "GitHub not connected" }),
     } as unknown as Response;
     mockPost.mockReturnValueOnce({
-      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com/owner/repo"), {} as never)),
+      json: vi.fn().mockRejectedValue(new HTTPError(response, new Request("https://github.com"), {} as ConstructorParameters<typeof HTTPError>[2])),
     });
 
     render(<ImportGithubDialog open onOpenChange={onOpenChange} />);
